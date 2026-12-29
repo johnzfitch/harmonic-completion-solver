@@ -1,0 +1,549 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{etch-math}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\ip}[2]{\langle #1,\, #2 \rangle}
+
+% unicode-math sets its symbols at \begin{document}, so these have to follow it
+\AtBeginDocument{%
+  \renewcommand{\Im}{\operatorname{Im}}%
+}
+
+% One counter for every numbered statement, so that no two printed labels carry
+% the same number and the numbering other papers cite is kept.
+\makeatletter
+\let\c@hypothesis\c@tcb@cnt@theorem
+\makeatother
+
+% summary panel on the kit's secondary plate
+\newtcolorbox{summarybox}[1][]{esmath-thmbox-mid, title={#1}}
+
+\hypersetup{
+  pdftitle={Research Note: The Transformer as Harmonic Completion Solver: MLP as holomorphic part, attention as Eichler integral},
+  pdfauthor={John Zachary Fitch}}
+
+\begin{document}
+
+\begin{center}
+\estitle{Research Note: The Transformer as Harmonic Completion Solver}\\[4pt]
+\essubtitle{MLP as holomorphic part, attention as Eichler integral}\\[10pt]
+{\eshead\normalsize John Zachary Fitch}\\[3pt]
+{\footnotesize Independent Researcher \,\textperiodcentered\, \texttt{zack@internetuniverse.org} \,\textperiodcentered\, ORCID \href{https://orcid.org/0009-0007-7953-1531}{0009-0007-7953-1531}}\\[3pt]
+{\eshead\footnotesize March 2026, revised December 2026}
+\end{center}
+
+\esrule
+\begin{abstract}
+\noindent
+Up to normalization, a transformer layer combines two operations.  The MLP
+applies a nonlinear function at each position, and attention takes a
+kernel-weighted sum over the positions.  A harmonic Maass form, an object from the theory of
+modular forms, has two parts: a holomorphic function, and an Eichler
+integral, which is not holomorphic.  We set out the analogy between the two
+decompositions.  We say which facts about harmonic Maass forms it draws on,
+what it predicts, what it does not say, and what one experiment can
+settle.  The predictions are hypotheses about trained models.  We ran the experiment on
+three small models.  The first prediction, that the residual stream becomes harmonic with
+depth, fails in all three.  The second, that the first token has the largest
+activations in most layers, holds in two of them and fails in the third.  Where it holds, it holds with random weights too, so it is no evidence for the analogy.
+\end{abstract}
+
+\smallskip
+\noindent\textit{Status:} This is a research note, not a full paper.  It
+contains a structural analogy, the facts behind it, testable predictions,
+and one experiment with its results for GPT-2 small, Pythia-160m and BLOOM-560m.
+
+
+%% =======================================================================
+\section{The Two Operations}
+%% =======================================================================
+
+Up to normalization layers, a transformer layer adds two things to the residual
+stream.  Written in parallel form, where both read the same input, it computes:
+\begin{equation}
+  x^{(\ell+1)} = x^{(\ell)}
+  + \underbrace{\mathrm{Attn}(x^{(\ell)})}_{\text{cross-position}}
+  + \underbrace{\mathrm{MLP}(x^{(\ell)})}_{\text{pointwise}}
+  \label{eq:layer}
+\end{equation}
+Attention is a weighted sum over the positions, and the MLP works on each
+position by itself.  These are the two operations that mix or transform the
+residual stream.
+
+The other side of the analogy comes from the theory of modular forms.  Here is an
+example.  Let $\tau = x + iy$ lie in the upper half-plane~$\HH$, where $y > 0$, and
+put $q = e^{2\pi i\tau}$.  The Eisenstein series
+$E_2(\tau) = 1 - 24q - 72q^2 - 96q^3 - \cdots$ is a Fourier series in~$x$, so it does not
+change when $\tau$ is replaced by $\tau + 1$.  It almost has a second symmetry,
+$f(-1/\tau) = \tau^2 f(\tau)$.  At
+$\tau = i$ this would give $E_2(i) = -E_2(i)$, so $E_2(i)$ would be zero, but it is
+$3/\pi$.  Subtract $3/(\pi y)$, and the new function has both symmetries exactly.  The
+price is that it is no longer holomorphic.  It is a \emph{harmonic Maass form} of
+weight~$2$, the exponent of~$\tau$ in the second symmetry.
+
+In general a harmonic Maass form of weight~$k$ decomposes as:
+\begin{equation}
+  \hat{F}(\tau) = \underbrace{f(\tau)}_{\text{holomorphic}}
+  + \underbrace{g^*(\tau)}_{\text{Eichler integral}}
+  \label{eq:maass}
+\end{equation}
+where $f$ is holomorphic ($\partial_{\bar\tau} f = 0$) and $g^*$ integrates a
+second function~$g$ over the domain:
+$g^*(\tau) = c_k\int_{-\bar\tau}^{i\infty}
+\overline{g(-\bar z)}\,(z+\tau)^{-k}\,dz$, with
+$c_k = (2i)^{k-1}$ as in~\cite{fitch2026shadow}.  When that
+integral converges, $\hat F$ determines both parts: $g = -\xi_k\hat F$, with the
+operator $\xi_k$ defined in the next section, and then $f = \hat F - g^*$.  In the
+example $f = E_2$, $g$ is the constant $-3/\pi$, and the integral gives
+$g^* = -3/(\pi y)$.
+
+The analogy pairs the parts.  The last row of the box is about depth: a harmonic Maass
+form satisfies $\Delta_k\hat{F} = 0$, where $\Delta_k$ is the weight-$k$ Laplacian of
+the half-plane, and we read the layers as steps toward a solution of this equation.
+
+\begin{summarybox}[The Analogy]
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Transformer} & \textbf{Harmonic Maass form} \\
+\midrule
+MLP (pointwise) & Holomorphic part $f$ \\
+Attention (cross-position) & Eichler integral $g^*$ \\
+Residual stream $x^{(\ell)}$ & Completion $\hat{F} = f + g^*$ \\
+Layer iteration & Convergence to $\Delta_k\hat{F} = 0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{summarybox}
+
+
+%% =======================================================================
+\section{What It Rests On}
+%% =======================================================================
+
+The facts in this section are about functions and kernels, not about trained models.
+
+\subsection{The shared form}
+
+An integral, cut into small steps, becomes a weighted sum.  So self-attention and
+discretized Eichler integration have the same form, a kernel-weighted sum of value
+vectors over a position domain~\cite{fitch2026shadow}:
+\begin{align}
+  \text{Attention:}\quad
+  \mathrm{out}(\ell) &= \sum_j K_{\mathrm{attn}}(\ell,j)\,v_j,
+  \label{eq:attn}\\
+  \text{Eichler:}\quad
+  \mathcal{G}(\tau) &= c_k \sum_j (\tau_j+\tau)^{-k}\,g_j\,\Delta\tau_j.
+  \label{eq:eichler}
+\end{align}
+In~\eqref{eq:attn} the letter~$\ell$ is the query position, and not the layer as
+in~\eqref{eq:layer}.  The two sums differ in the kernel (learned and normalized, against
+a fixed power law) and in the domain.  Attention sums over the positions of the context.
+The series that this note belongs to~\cite{fitch2026shadow} uses the Eichler sum for
+memory: it runs over the past sessions.  A session sits at $\tau_j = iy_j$, where the
+\emph{recency} $y_j$ is~$1$ for the newest one and tends to~$0$ with age.  Its value
+vector is~$g_j$, and $\Delta\tau_j$ is its step along the axis.  Summed over all sessions, \eqref{eq:eichler} discretizes the integral over the whole axis, the
+session period integral.  The path of $g^*$ in~\eqref{eq:maass} is a different one: it
+starts at the evaluation point.
+
+\subsection{The $\xi$-operator separates the parts}
+
+The antiholomorphic $\xi$-operator
+$\xi_k = 2iy^k\overline{\partial/\partial\bar\tau}$ takes the two parts of $\hat F$
+apart.  The derivative in~$\bar\tau$ is zero for a holomorphic function, so $\xi_k$
+annihilates~$f$.  From $g^*$ it extracts~$g$, which is called the \emph{shadow}.
+Together, $\xi_k(\hat{F}) = -g$, with the $c_k$ above.
+
+In transformer terms, the analogue of $\xi_k$ would be an operator that
+annihilates what the MLP provides and recovers the values that attention
+integrated.
+
+\subsection{The spectral hierarchy}
+
+The spectrum of the Eichler kernel says which parts of a history it keeps best.
+Let $k > 0$, and multiply the kernel $(y+y')^{-k}$ by $(yy')^{k/2}$.  The product, the
+balanced Eichler kernel, depends only on the ratio of $y$ and~$y'$, so in the log-recency $\log y$ it is a
+convolution.  On the whole line it multiplies each wave of frequency~$\xi$ by a
+number, its \emph{symbol}
+$\hat\sigma(\xi) = \abs{\Gamma(k/2+i\xi)}^2/\Gamma(k)$.  The symbol is
+strictly decreasing in~$\abs{\xi}$, so the kernel is low-pass.  A finite history is a
+bounded interval, and the convolution compressed to it has simple eigenvalues,
+$\sigma_0 > \sigma_1 > \cdots$.  (For $k > 1$ the symbol is, up to a constant factor, the
+dilation spectral density of the lowest-weight vector of the weight-$k$ discrete series of
+$\mathrm{SL}(2,\RR)$.)
+
+The reconstruction in the series keeps the fraction $\sigma_n/(\sigma_n + \lambda)$ of
+the $n$-th eigenfunction, or \emph{mode}, where $\lambda > 0$ is the
+regularization.  For example, with $k = 3/2$, recencies from $1/100$ to~$1$ and $\lambda = 0.1$, the first three fractions
+are $0.92$, $0.79$ and $0.50$.  We read the order as subject first (what the history is
+about), direction second (how it changes), detail last.
+See~\cite{fitch2026shadow,fitch2026skv_proofs}.
+
+\subsection{RoPE as inner function}
+
+At position~$x$ RoPE turns the $\ell$-th pair of coordinates of a query or key
+by the angle $\omega_\ell x$, which is multiplication by $e^{i\omega_\ell x}$.  So
+$\theta_\ell(z) = e^{i\omega_\ell z}$ satisfies $\abs{\theta_\ell(x)} = 1$ on $\RR$.
+For $\omega_\ell > 0$ it is also in $H^\infty(\HH)$, the space of the bounded
+holomorphic functions on~$\HH$.  A function with both properties is called an
+\emph{inner function}.
+
+In the inner--outer factorization of the Hardy space $H^2(\HH)$
+(Beurling~\cite{beurling1949}) each nonzero function is an inner factor times an outer
+factor.  We read the inner factor as position (phase).  We read the outer factor,
+which is determined, up to a constant phase, by the modulus of the boundary values, as content.
+
+\subsection{Harmonic completion of the reconstruction}
+
+The series reconstructs a memory from the past sessions with the Wiener filter, a
+regularized least-squares fit by Eichler kernels.  Can the result take the place of the
+holomorphic part~$f$?  The sum with~$g^*$ still satisfies $\Delta_k\hat{F} = 0$.  But if
+the reconstruction is not zero, the sum does not have the symmetries of a harmonic Maass
+form.
+
+For $k > 1$ the Eichler kernel $(y{+}y')^{-k}$ is, up to a constant, the
+weight-$k$ Bergman kernel on~$\HH$ restricted to the imaginary axis, that is, the
+reproducing kernel of a space of holomorphic functions.  The recency operator
+$L_k u = -y^{2-k}(y^k u')'$ is $\Delta_k$ acting on functions of $y$ alone
+(\cite{fitch2026shadow}, Remark~5.2).  The Wiener filter extends to a holomorphic
+function $\hat{f}^*$ on~$\HH$.  Its \emph{modularity defect}, the amount by which it
+misses the symmetries, is a parabolic cocycle.  That cocycle is a coboundary, which
+counts as zero in cohomology, so spectral Eichler cohomology~\cite{neururer2018}
+assigns the reconstruction the zero shadow.  The shadow $g \in M_{2-k}$, a modular form
+of weight $2-k$, does not come from the reconstruction.  It is prescribed (with
+$k \leq 2$, since $M_{2-k} = 0$ for $k > 2$).
+
+For every such $g$ the completion
+$\hat{F} = \hat{f}^* + g^*$ is harmonic:
+$\Delta_k\hat{F} = 0$~\cite{bruinier2004}.  For $\hat{f}^* \neq 0$ it is
+never a harmonic Maass form, because its residual modularity defect does
+not vanish.  The shift $\tau \mapsto \tau + 1$ shows it: $g^*$ has this
+symmetry, and $\hat{f}^*$ does not, since it tends to zero along
+$\tau, \tau+1, \tau+2, \ldots$ and is not the zero function.  The full statement and
+proof are in~\cite{fitch2026classical}, Theorem~3.5.
+
+A harmonic Maass form with shadow~$g$ is called a \emph{lift} of~$g$.  Its holomorphic
+part is another one, not~$\hat{f}^*$.  The rest of this subsection is about the existence
+of lifts, and nothing below uses it.  At $k = 3/2$ the lifts needed are harmonic forms of
+weight $3/2$ whose shadows have weight~$1/2$.  Bruggeman--Choie--Diamantis~\cite{bcd2018} show
+that if every cusp form in $S_r$ has a harmonic lift of weight $2-r$, then
+every holomorphic automorphic form of weight $r$ has one, with no growth
+condition (Theorem~5.3 of the arXiv version, 1404.6718).  For the cusp forms
+of weight $r = 1/2$ on $\Gamma_0(N)$ they cite
+Bringmann--Ono~\cite{bringmann_ono2007}.  Theorem~1.1 of that paper is for the
+weights $r > 2$ in $\tfrac12\mathbb{Z}$.  For $r = 1/2$ the lifts are in
+Bruinier--Funke~\cite{bruinier2004}, Theorem~3.7 and Corollary~3.8.
+
+
+%% =======================================================================
+\section{What Is Predicted}
+%% =======================================================================
+
+\subsection{Convergence to harmonicity}
+
+If the layers are steps toward a solution of $\Delta_k\hat{F} = 0$, then
+$\Delta_k x^{(\ell)}$ should get smaller with depth.  Here $\Delta_k$ acts along the
+positions.  In the experiment at the end of this note its derivatives become differences
+between neighboring positions.
+
+\begin{hypothesis}[Layer-wise harmonicity]
+\label{hyp:harmonicity}
+The Laplacian norm $\norm{\Delta_k x^{(\ell)}}$ decreases
+monotonically with layer~$\ell$ for a measurable weight~$k$.
+The residual stream converges toward the harmonic equilibrium
+$\Delta_k\hat{F} = 0$.
+\end{hypothesis}
+
+\noindent This is the prediction in its simplest form.  GPT-2 small does not satisfy it
+(Section~5.2).  Hypothesis~\ref{hyp:trend} is a weaker form with controls.
+
+\subsection{The attention sink (Evans' maximum principle)}
+
+An attention sink is a token at the beginning of the context that draws a large
+share of the attention.  We predict that in most layers the activations are also
+largest there.  The
+idea comes from the maximum principle (Evans~\cite{evans2010}): if a function $u$ of $y$
+alone satisfies $L_k u = 0$ on an interval, then $\max\abs{u}$ occurs at an endpoint.
+Position~0 is one of the two endpoints; that it is the one that carries the maximum is a
+prediction, not a consequence.
+
+For example, at $k = 3/2$ the solutions are $u(y) = A + By^{-1/2}$.  Let the
+recency run from $1/100$ at position~0 to $1$ at the last position.  With
+$A = B = 1$, $\abs{u}$ falls from $11$ at position~0 to~$2$.  With $A = -10$ and
+$B = 1$ it rises from $0$ to~$9$.  So the equation allows either end.
+
+\begin{hypothesis}[Attention sink]
+\label{hyp:sink}
+$\norm{x_0^{(\ell)}} > \max_{j > 0}\norm{x_j^{(\ell)}}$ for a
+majority of layers~$\ell$.
+\end{hypothesis}
+
+\noindent GPT-2 small satisfies this, with its trained weights and also with random ones
+(Section~5.2).  Pythia-160m satisfies it before training, and not after (Section~5.4).
+
+\subsection{The 60-year lineage}
+
+If the identification holds, older results on neural networks have a reading in its
+terms.  The list gives them in the form ``result = reading'':
+\begin{itemize}[nosep]
+\item Rosenblatt (1962)~\cite{rosenblatt1962}: hierarchical representations =
+  $\sigma_0 > \sigma_1 > \cdots$
+\item Minsky--Papert (1969)~\cite{minsky1969}: order barrier = spectral gap.
+  $f$ alone is not enough, and $f + g^*$ is.
+\item Hopfield (1982)~\cite{hopfield1982}: energy minimum = $\Delta_k\hat{F} = 0$.
+\item Elman (1991)~\cite{elman1991}: principal components of the hidden states of a recurrent network =
+  $L_k$ eigendecomposition.
+\item Bengio (1994)~\cite{bengio1994}: vanishing gradient = low-pass kernel symbol.
+\item Gers, Schmidhuber and Cummins (2000)~\cite{gers2000}: forget gate of the LSTM = the
+  regularization $\lambda$.
+\item Bahdanau (2015)~\cite{bahdanau2015}: attention = access to many modes at low~$\lambda$.
+\end{itemize}
+These are proposed readings, not results.  The one for Elman's networks can be measured, and
+twelve recurrent networks that we trained do not have the predicted eigenvalues
+(\cite{fitch2026bridge}, Appendix~B).
+
+
+%% =======================================================================
+\section{What It Does Not Say}
+%% =======================================================================
+
+The identification does \textbf{not} claim:
+\begin{enumerate}[nosep]
+\item That transformer weights are modular forms.
+\item That any specific model has converged to harmonicity.
+\item That the weight $k$ is the same for all heads or layers.
+\item That the MLP literally computes holomorphic functions.  It computes
+  $\mathrm{GELU}(Wx + b)$.  Here ``holomorphic'' means pointwise, not complex-analytic
+  in~$x$.
+\item That the Eichler kernel is the learned attention kernel.  The
+  identification is structural, not parametric.
+\end{enumerate}
+
+The identification is about the \emph{architecture} of a transformer, which alternates
+pointwise and cross-position operations.  This is analogous to the
+\emph{decomposition} of a harmonic Maass form into a holomorphic part and an
+integral part.  The spectral facts above are about the Eichler kernel.  We do not show them
+for a learned kernel.
+
+
+%% =======================================================================
+\section{The One Experiment}
+%% =======================================================================
+
+The experiment needs an open-weight model, one forward pass on about 100 diverse prompts,
+and the activations of the intermediate layers.  APIs do not expose these, and open-weight
+models do.  No training is needed.  We ran it on 25 December 2026 on GPT-2 small, on a CPU, in about ten minutes.
+
+\subsection{The protocol}
+
+\begin{enumerate}[nosep]
+\item Extract $x^{(\ell)}_j$, the residual stream at layer $\ell$ and
+  position~$j$, for all layers and positions.
+\item In each layer, compute the activation norms $\norm{x^{(\ell)}_j}$
+  by position.  Check Hypothesis~\ref{hyp:sink}.
+\item In each layer, compute the discrete operator.  With
+  $y = e^{-\alpha(n-j)}$, so that the last position~$n$ is the newest,
+  $\alpha^2L_k$ acts on functions of $j$ as
+  $-\partial_j^2 + \kappa\,\partial_j$ with $\kappa = (1-k)\,\alpha$, so put
+  \[
+    \Delta_{\mathrm{disc}}^{\kappa} x^{(\ell)}_j =
+    -\bigl(x^{(\ell)}_{j+1} - 2x^{(\ell)}_j + x^{(\ell)}_{j-1}\bigr)
+    + \tfrac{\kappa}{2}\bigl(x^{(\ell)}_{j+1} - x^{(\ell)}_{j-1}\bigr).
+  \]
+  Fit one $\kappa$ per model on held-out prompts, by least squares over all
+  layers, and keep it fixed.  Second differences alone are the case
+  $\kappa = 0$, that is $k = 1$.  The fit gives $(1-k)\,\alpha$, not~$k$.
+\item Plot $\norm{\Delta_{\mathrm{disc}}^{\kappa} x^{(\ell)}}$ against
+  layer~$\ell$.  Check Hypothesis~\ref{hyp:harmonicity}.
+\end{enumerate}
+
+\textbf{Falsification:} If
+$\norm{\Delta_{\mathrm{disc}}^{\kappa} x^{(\ell)}}$, at the fitted
+$\kappa$, increases with layer, the harmonicity prediction fails.  If in
+at least half of the layers the activation norm at position~0 is not the
+largest, Hypothesis~\ref{hyp:sink} fails.
+
+This second outcome does not refute harmonicity.  Let $v \neq 0$ be a vector.  At
+$\kappa = 0$ the activations $x_j = (1+j)\,v$ solve
+$\Delta_{\mathrm{disc}}^{\kappa} x = 0$, and their norm is smallest at position~0.  In
+general, for $\abs{\kappa} < 2$ the solution
+$x_j = \bigl(1 + \sum_{i=0}^{j-1}\rho^i\bigr)\,v$,
+$\rho = (2+\kappa)/(2-\kappa)$, has its smallest norm at position~0.  For
+$\abs{\kappa} \leq 2$ the equation does exclude a norm that is larger at an interior
+position than at both ends, since it makes $x_j$ the average of $x_{j\pm 1}$ with the
+weights $\tfrac{1}{2} \mp \tfrac{\kappa}{4} \geq 0$.
+
+\subsection{The result for GPT-2 small}
+
+We used 118 texts of the Brown corpus, the first 512 tokens of each.  Twenty of them
+served only for the fit of~$\kappa$, and the numbers below are medians over the other~98.
+We fixed the design before the run.  It is in the folder \texttt{experiments/gpt2-recency}
+of the repository that holds this note, with the scripts and all numbers.
+
+GPT-2 small has 12 layers, so there are 13 residual streams; number~0 is the input of the
+first layer.  There are two controls.  One is the same model with random weights, as they
+are before training, on 20 texts.  The other is the trained model on the 98 texts with
+their tokens shuffled.  \Cref{tab:gpt2} shows a part of the numbers.
+
+\begin{table}[ht]
+\centering\small
+\caption{GPT-2 small by layer.  The first row is the norm of the registered protocol, at the fitted
+  $\kappa = -0.97$.  The next three rows are the norm divided by
+  $\norm{x^{(\ell)}}$ over the same positions.  The last row is the norm at position~0
+  divided by the median norm at the other positions.}
+\label{tab:gpt2}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Layer $\ell$ & 0 & 1 & 3 & 5 & 7 & 9 & 11 & 12 \\
+\midrule
+$\norm{\Delta_{\mathrm{disc}}^{\kappa} x^{(\ell)}}$, text
+  & 156 & 1557 & 2377 & 2828 & 3347 & 4282 & 6302 & 9703 \\
+\addlinespace
+relative norm, text & 1.50 & 1.36 & 1.72 & 1.77 & 1.71 & 1.58 & 1.28 & 0.91 \\
+relative norm, shuffled text & 1.48 & 1.36 & 1.77 & 1.87 & 1.78 & 1.50 & 1.01 & 0.40 \\
+relative norm, random weights & 2.55 & 2.37 & 2.13 & 2.01 & 1.91 & 1.82 & 1.77 & 1.76 \\
+\addlinespace
+$\norm{x_0}$ over the median, text & 2.3 & 2.7 & 42.9 & 41.4 & 35.4 & 26.0 & 14.3 & 0.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Harmonicity fails.}  The norm of Hypothesis~\ref{hyp:harmonicity} grows at every
+one of the 12 steps, in every one of the 98 texts.  This does not depend on the fit: it
+also grows at every step for $\kappa = -1$, $-\tfrac12$, $0$, $\tfrac12$ and~$1$.
+
+One could object that the residual stream itself grows with depth.  So we also looked at
+the norm divided by $\norm{x^{(\ell)}}$.  It rises up to layer~5 and then falls, from
+$1.77$ to $0.91$.  But this fall says nothing about harmonicity.  With random weights the
+quotient falls at every step.  On shuffled text, where neighboring tokens have nothing to do
+with each other, it falls further, to~$0.40$.
+
+\textbf{The norm at position~0 is largest, but in the untrained model too.}  In 12 of the
+13 layers the first token has the largest norm in every text.  In the last layer it never
+has.  So Hypothesis~\ref{hyp:sink} holds for GPT-2 small.  With random weights it holds as
+well, in 12 of the 13 layers and in at least $90\%$ of the texts.  There the reason is
+simple and has nothing to do with the maximum principle.  The first position can attend
+only to itself, so its attention output is one value vector.  A later position averages
+many, and an average of different vectors is shorter.  In the first layer the output at
+position~0 is about $10$ times as long as the median of the others, though the value vectors are
+equally long.  Training adds the size: in layer~3 the norm of the residual stream at
+position~0 is 43~times the median of the others.  So the hypothesis is true for this model, but it does not
+separate the analogy from any other explanation.
+
+So this run gives no support to the last row of the box in Section~1.  Earlier
+tests of ours on Mistral-7B and Qwen2.5-7B, with other measures of harmonicity, gave mixed
+results.  GPT-2 small is one model, with 124~million weights and learned absolute
+positions.  Section~5.4 has the results for a model with RoPE and one with ALiBi.  These two are
+small as well.
+
+\subsection{What a run on another model should do}
+
+The run shows what the protocol lacks.  We propose five changes.
+\begin{enumerate}[nosep]
+\item \textbf{Fix $\kappa$ by a rule.}  Put $\alpha = \log(100)/n$, so that position~0 has the
+  recency $1/100$, and take $k = 3/2$.  For $n = 1024$ this gives $\kappa = -0.0022$.  Then
+  the term with $\kappa$ is about a thousandth of the second difference, so the experiment cannot measure~$k$.  The fit does not measure it either.  On GPT-2 small it gave $\kappa = -0.97$.  At
+  $k = 3/2$ this would mean $\alpha = 1.9$, a recency that falls to a seventh from one token to
+  the next.
+\item \textbf{Divide by the size of the residual stream.}  Use
+  $\norm{\Delta_{\mathrm{disc}}^{\kappa} x^{(\ell)}}/\norm{x^{(\ell)}}$, both over the inner
+  positions.
+\item \textbf{Add a test without differences.}  Second differences of neighboring
+  tokens mostly see the change from one token to the next, and the equation is about the
+  coarse shape.  Its solutions are $A + By^{1-k}$.  So project the positions onto the span of
+  $1$ and $y^{1-k}$, and record the share of $\norm{x^{(\ell)}}^2$ that is left.
+\item \textbf{Test the trend, against controls.}  A curve that falls, rises and falls again
+  should not decide the question by one step.  The rule is Hypothesis~\ref{hyp:trend} below.
+\item \textbf{Measure the kernel in its own form.}  For each head, average the attention
+  weight at the distance~$\delta$ over the same query positions for every~$\delta$, without position~0 as a target.  With
+  $y = e^{-\alpha(n-j)}$ the balanced Eichler kernel is $(2\cosh(\alpha\delta/2))^{-k}$, which
+  is exponential in~$\delta$ and not a power law.  With the ages themselves as coordinates it is a power law, and then it is a sum over many
+  heads.  \cite[\S8.1]{fitch2026shadow} gives both tests and their results.
+\end{enumerate}
+
+\begin{hypothesis}[Harmonicity in trend]
+\label{hyp:trend}
+At $k = 3/2$ the quantity of point~2, and likewise that of point~3, has a mean over the last quarter of the
+layers that is below its mean over the first quarter and below its mean over the middle
+half.  This is so for the trained model, and not for the same model with random weights or on shuffled text.
+\end{hypothesis}
+
+We applied this rule to GPT-2 small, with three layers at each end and seven between.  We
+wrote it down after the results above and before this computation.  \textbf{The hypothesis fails
+there.}  The trend is present on text, but it is present in both controls too:
+
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{relative norm (point 2)} & \multicolumn{3}{c}{share left over (point 3)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Mean over the layers & first 3 & middle 7 & last 3 & first 3 & middle 7 & last 3 \\
+\midrule
+text & 1.40 & 2.14 & 1.27 & 0.54 & 0.84 & 0.45 \\
+shuffled text & 1.40 & 2.21 & 1.01 & 0.54 & 0.83 & 0.36 \\
+random weights & 2.29 & 1.89 & 1.71 & 0.88 & 0.61 & 0.50 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Cost:} for a model with 8~billion weights we expect at most a day on one A100.
+
+\subsection{The results for Pythia-160m and BLOOM-560m}
+
+We made such a run on two more models, with 100 texts of 512 tokens.  Pythia-160m has RoPE and 12 layers.
+BLOOM-560m has ALiBi and 24 layers.  For Pythia the untrained model is its own checkpoint at step~0, and for BLOOM it is the
+same architecture with random weights, on 20 of the texts.
+
+\textbf{Hypothesis~\ref{hyp:trend} fails in both.}  On text the last quarter of the layers is lowest, but it is lowest in
+both controls too:
+
+\begin{center}\small
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+& & \multicolumn{3}{c}{relative norm (point 2)} & \multicolumn{3}{c}{share left over (point 3)} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+\multicolumn{2}{@{}l}{Mean over the layers} & first & middle & last & first & middle & last \\
+\midrule
+Pythia-160m & text & 2.12 & 1.99 & 1.27 & 0.77 & 0.76 & 0.41 \\
+& shuffled text & 2.11 & 1.93 & 0.84 & 0.76 & 0.68 & 0.18 \\
+& before training & 2.31 & 1.96 & 1.83 & 0.88 & 0.64 & 0.55 \\
+\addlinespace
+BLOOM-560m & text & 2.20 & 2.15 & 1.16 & 0.81 & 0.88 & 0.41 \\
+& shuffled text & 2.21 & 2.17 & 0.91 & 0.81 & 0.82 & 0.30 \\
+& random weights & 2.36 & 2.17 & 2.05 & 0.93 & 0.81 & 0.74 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Hypothesis~\ref{hyp:sink} holds in BLOOM and fails in Pythia.}  In BLOOM the first token has the largest norm in more than
+half of the texts in 21 of the 25 residual streams, and before training in~24.  In Pythia it is so in none of the 13, and before training
+in~12.  We followed Pythia through its training.  At step~16 the first token still has the largest norm in 6 of the streams, at
+step~64 in one, at step~256 in two, and from step~512 on in none.  So in this model the large norm at position~0 is there before training, and training removes it.
+
+The design, the programs and all numbers are in the folder \texttt{experiments/open-models} of the repository that holds this note.
+
+
+%% =======================================================================
+\section*{Acknowledgments}
+
+This note was developed in collaboration with Claude (Anthropic).
+
+In December 2026 Anthropic's Claude, through Claude Code, reviewed this paper and corrected what
+the review showed to be wrong. It also proved in Lean the statements that the README file in
+\texttt{lean/HarmonicCompletion}, in the repository \href{https://github.com/johnzfitch/lean-proofs}{\texttt{lean-proofs}}, lists as proved. On
+25~December 2026, at the author's request, it rewrote the text to make it simpler to read.
+Claude also wrote the programs of the experiments on GPT-2 small, Pythia-160m and BLOOM-560m, ran them on the same day, and
+wrote the sections on their results.
+
+
+%% =======================================================================
+\small
+\bibliographystyle{amsplain}
+\bibliography{shadow_series}
+
+\end{document}

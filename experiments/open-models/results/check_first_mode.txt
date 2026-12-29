@@ -1,0 +1,11 @@
+w 1.000  c  0.3  share of the energy at w in modes 1 to 4: 0.006 0.011 0.015 0.018
+w 1.000  c    1  share of the energy at w in modes 1 to 4: 0.006 0.05 0.087 0.174
+w 1.000  c    3  share of the energy at w in modes 1 to 4: 0.008 0.249 0.298 0.048
+w 1.000  c    8  share of the energy at w in modes 1 to 4: 0.007 0.318 0.327 0.005
+w 1.000  c   16  share of the energy at w in modes 1 to 4: 0.008 0.356 0.356 0.003
+w 0.982  c  0.3  share of the energy at w in modes 1 to 4: 0.006 0.011 0.014 0.018
+w 0.982  c    1  share of the energy at w in modes 1 to 4: 0.006 0.052 0.089 0.169
+w 0.982  c    3  share of the energy at w in modes 1 to 4: 0.007 0.25 0.3 0.049
+w 0.982  c    8  share of the energy at w in modes 1 to 4: 0.004 0.319 0.33 0.006
+w 0.982  c   16  share of the energy at w in modes 1 to 4: 0.003 0.36 0.359 0.003
+example: inner product 8.2e-15, phase difference -2.6e-18, share at w 1.000 and 1.000

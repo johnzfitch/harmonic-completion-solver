@@ -1,0 +1,34 @@
+{
+  "title": "Research Note: The Transformer as Harmonic Completion Solver: MLP as holomorphic part, attention as Eichler integral",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>Up to normalization, a transformer layer combines two operations. The MLP applies a nonlinear function at each position, and attention takes a kernel-weighted sum over the positions. A harmonic Maass form, an object from the theory of modular forms, has two parts: a holomorphic function, and an Eichler integral, which is not holomorphic. We set out the analogy between the two decompositions. We say which facts about harmonic Maass forms it draws on, what it predicts, what it does not say, and what one experiment can settle. The predictions are hypotheses about trained models. We ran the experiment on three small models. The first prediction, that the residual stream becomes harmonic with depth, fails in all three. The second, that the first token has the largest activations in most layers, holds in two of them and fails in the third. Where it holds, it holds with random weights too, so it is no evidence for the analogy.</p><p>This record has the paper (PDF and LaTeX source) with its code and stored outputs. Lean 4 proofs of results of the paper are in the repository <a href=\"https://github.com/johnzfitch/lean-proofs\">lean-proofs</a>. The paper is licensed CC BY 4.0; the code is MIT-licensed, as stated in the LICENSE file.</p>",
+  "creators": [
+    {
+      "name": "Fitch, John Zachary",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0007-7953-1531"
+    }
+  ],
+  "version": "v1.0.0",
+  "publication_date": "2026-12-28",
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "transformers",
+    "harmonic Maass forms",
+    "Eichler integral",
+    "residual stream",
+    "attention sinks",
+    "GPT-2",
+    "Pythia"
+  ],
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/johnzfitch/lean-proofs",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ]
+}

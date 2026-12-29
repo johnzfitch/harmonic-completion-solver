@@ -1,0 +1,114 @@
+[
+ {
+  "repo": "EleutherAI/pythia-160m",
+  "revision": "main",
+  "commit": "50f5173d932e8e61f858120bcb800b97af589f46",
+  "file": "model.safetensors",
+  "bytes": 374998696,
+  "sha256": "29d2e457a664e41c12c735f20a36dc0956a665f614a54ce5db21a32e75965270"
+ },
+ {
+  "repo": "EleutherAI/pythia-160m",
+  "revision": "step0",
+  "commit": "0cf035e7d55e9b2fbec7f2db0c0c32670146b9b1",
+  "file": "model.safetensors",
+  "bytes": 649308728,
+  "sha256": "87c169cd152db340535d6f330af0e2eed7578484ef2d23dd44ca90cbcc215ba7"
+ },
+ {
+  "repo": "bigscience/bloom-560m",
+  "revision": "main",
+  "commit": "ac2ae5fab2ce3f9f40dc79b5ca9f637430d24971",
+  "file": "model.safetensors",
+  "bytes": 1118459525,
+  "sha256": "a8702498162c95d68d2724e7f333c83d7be08de81cfc091455c38730682116d3"
+ },
+ {
+  "repo": "EleutherAI/pythia-160m",
+  "revision": "step1000",
+  "commit": "f711eaa4e5158955f6fcdff84a2145158b739f77",
+  "file": "model.safetensors",
+  "bytes": 649308728,
+  "sha256": "a9af4ab58fe527ac0c4bdd43d1834c0a2d2e28ce9527957668353c700b01311a"
+ },
+ {
+  "repo": "EleutherAI/pythia-160m",
+  "revision": "step16000",
+  "commit": "13af86250de4e88e9c788ba8d7fb5b0e8a4afb7a",
+  "file": "model.safetensors",
+  "bytes": 649308728,
+  "sha256": "b9cabaa6801bede34659808394d5b148bc5553eb47191b4c3385106afb34367c"
+ },
+ {
+  "repo": "EleutherAI/pythia-160m",
+  "revision": "step256",
+  "commit": "5a8c103fce333776b946ec5d7a9beb8a24419f96",
+  "file": "model.safetensors",
+  "bytes": 649308728,
+  "sha256": "8df4e9a48f46499c406dcf1b176e24623f2f4e860d3c0982c4714aeb343d8a98"
+ },
+ {
+  "repo": "EleutherAI/pythia-160m",
+  "revision": "step4000",
+  "commit": "b0f0e0245cd0942bcf9389f4145bc9c8cd2517fd",
+  "file": "model.safetensors",
+  "bytes": 649308728,
+  "sha256": "0857241c666f85302201b5775a7d2921b642c79596486af93b42f6ebd5e423bb"
+ },
+ {
+  "repo": "EleutherAI/pythia-160m",
+  "revision": "step64",
+  "commit": "a9f1c3d4059850c7274aee198cb59578fb77802d",
+  "file": "model.safetensors",
+  "bytes": 649308728,
+  "sha256": "4e35c335ba4a406e601411831145eb388f4cfba4a03055fc981b21f5d114e479"
+ },
+ {
+  "repo": "EleutherAI/pythia-160m",
+  "revision": "step64000",
+  "commit": "aac0de458f9106a48f9e58f4ad7ba03f86753932",
+  "file": "model.safetensors",
+  "bytes": 649308728,
+  "sha256": "0e054244779c34938b39db958396bf840c0ab22dac4fc172d6cd96d270ce5859"
+ },
+ {
+  "repo": "EleutherAI/pythia-160m",
+  "revision": "step16",
+  "commit": "63c67c9feacd26ef4cf1e45c576fb4c6885ca9d2",
+  "file": "model.safetensors",
+  "bytes": 649308728,
+  "sha256": "2359ec82f01823c810395efb0c5f639179dac75c4494b14d74006909371d876e"
+ },
+ {
+  "repo": "EleutherAI/pythia-160m",
+  "revision": "step512",
+  "commit": "700e8c2b860f97ff8fc55b237e75e92ada629553",
+  "file": "model.safetensors",
+  "bytes": 649308728,
+  "sha256": "5e1361a5f900cfda804cc377c21ca40aea5e6c6ac93f73b81be9f743656036d5"
+ },
+ {
+  "repo": "EleutherAI/pythia-160m",
+  "revision": "step2000",
+  "commit": "a4817f95aaebbfddd0763a6a027f5be6bd2c9246",
+  "file": "model.safetensors",
+  "bytes": 649308728,
+  "sha256": "480015741efece1ba8b1463a997e4cc774c7266881f0eb9cde1cbd11b0d5cb07"
+ },
+ {
+  "repo": "EleutherAI/pythia-160m",
+  "revision": "step1",
+  "commit": "4d948288242599192b242bdc388256e54097abce",
+  "file": "model.safetensors",
+  "bytes": 649308728,
+  "sha256": "8600be390c0f976846748c4f08f109d4c6c9a4db139296536477a3640d8afa1a"
+ },
+ {
+  "repo": "EleutherAI/pythia-160m",
+  "revision": "step4",
+  "commit": "775a76e2c914090b27bd680349c66e43f392509b",
+  "file": "model.safetensors",
+  "bytes": 649308728,
+  "sha256": "f439cca676948fb51e78be61e7780d709f63a3e9a795e881a7340b9c506e5a00"
+ }
+]
